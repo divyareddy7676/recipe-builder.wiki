@@ -1,0 +1,32 @@
+* RecipeBuilder: A Multimodal AI System for Food Volume and Weight Estimation
+RecipeBuilder is an end-to-end AI system that converts a single refrigerator photo into a structured ingredient inventory and generates two quantity-aware recipes based on what the user currently has. It predicts real-world volume (cm³) and weight (g) entirely from 2D images, without requiring depth cameras, markers, or controlled lighting. The system integrates modern multimodal LLMs, segmentation models, and classical CV techniques to produce realistic, practical, and physically grounded outputs. Its goal is to make food management easier, reduce waste, and provide truly personalized recipe suggestions.
+
+** Overview of the RecipeBuilder Pipeline
+RecipeBuilder performs several steps in sequence to transform a raw refrigerator photo into final recipes. The pipeline begins with scale calibration using the user’s hand, followed by segmentation of every visible food item. Each segmented object is classified to determine whether it is packaged or a whole food. Packaged items undergo OCR and barcode processing to extract printed weight/volume, while whole foods are passed to a fine-tuned model (FoodVolWeighModel) to estimate their real-world quantities. The system then builds an aggregated inventory and generates recipes based specifically on the detected items and their estimated amounts.
+
+*** Scale Calibration Using MediaPipe Hands
+The system first detects the user’s hand in the refrigerator image because hands serve as a universal scale reference. MediaPipe identifies wrist and fingertip landmarks, and by comparing pixel distance to the user’s actual hand length, RecipeBuilder calculates inches-per-pixel. This scaling factor is essential for realistic volume and weight estimation since 2D images alone do not reveal true size. Without this step, all measurements would be ambiguous and unreliable.
+
+*** Segmenting Items with the SAM Model
+RecipeBuilder uses the Segment Anything Model (SAM) to isolate each item inside the refrigerator. SAM produces class-agnostic masks that work well even when food categories vary or are not standard. The system filters out small or low-confidence masks and extracts clean image crops for each item. These crops are the foundation for all downstream steps. Accurate segmentation is critical; if SAM merges multiple foods together or cuts off parts of an item, the final quantity predictions will be impacted.
+
+*** Identifying Food Items with Gemini Flash
+Once each item is segmented, Gemini Flash is used to label it. The model determines whether the item is a whole food (like cucumbers, tomatoes, apples) or a packaged item (like yogurt cups, butter, or containers). This classification step is important because it determines which processing path the item will follow. Even though classification is not always perfect, it generally works well enough to maintain reliable outputs.
+
+*** Extracting Packaged Item Data
+Packaged foods do not require estimation. Instead, RecipeBuilder extracts their true quantities directly from the packaging. OCR is used to read printed weight or volume, barcode decoding retrieves product information, and OpenFoodFacts provides verified values. If both OCR and barcode lookup succeed, the system selects the most reliable reading. This results in extremely accurate values for packaged goods and eliminates the need for prediction.
+
+*** Predicting Whole-Food Volume and Weight
+Whole foods lack printed information, so RecipeBuilder uses a custom fine-tuned Gemini model known as FoodVolWeighModel. This model takes a crop image along with its scaled width and height and predicts real-world volume (cm³) and weight (g). A multi-class version was trained first, but the high-data single-class version (trained on ~12,600 sweet-potato samples) performs significantly better, achieving over 70% reduction in error compared to the base model. This model generalizes surprisingly well to many other fruits and vegetables, making it effective for real fridge scenarios.
+
+*** Creating an Ingredient Inventory
+After all items are processed, RecipeBuilder groups them by their semantic labels (e.g., all tomatoes combined). It sums their weight and volume and converts the raw measurements into standard kitchen units such as grams, pounds, or cups. This results in a unified ingredient list that reflects everything available in the refrigerator. This structured inventory is also saved for debugging or reuse.
+
+*** Generating Quantity-Aware Recipes
+Gemini is then used to create two recipes that rely only on the ingredients found in the refrigerator. The recipes respect the estimated quantities to minimize waste and remain realistic. Each recipe includes a title, ingredient list, cook time, and step-by-step instructions, all formatted in clean Markdown. Because the ingredients and quantities come directly from the pipeline, the recipes feel tailored and practical.
+
+Summary of Live Testing Results
+Live testing across multiple refrigerator images showed strong overall performance. About 85% of volume predictions and 68% of weight predictions were accurate to a good or very good degree. Most large errors came from segmentation issues rather than the prediction model itself. Packaged foods performed nearly perfectly due to OCR and barcode extraction. Overall, RecipeBuilder demonstrated reliability, practicality, and strong potential for real-world use.
+
+What RecipeBuilder Ultimately Provides
+RecipeBuilder automatically produces a complete ingredient inventory, realistic volume and weight estimates, and two grounded recipe ideas from just one refrigerator image. The entire system is modular and transparent, allowing each part to be improved independently. It represents a practical application of multimodal AI for sustainability, meal planning, and smart kitchen assistance.
