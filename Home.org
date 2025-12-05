@@ -30,3 +30,8 @@ Live testing across multiple refrigerator images showed strong overall performan
 
 What RecipeBuilder Ultimately Provides
 RecipeBuilder automatically produces a complete ingredient inventory, realistic volume and weight estimates, and two grounded recipe ideas from just one refrigerator image. The entire system is modular and transparent, allowing each part to be improved independently. It represents a practical application of multimodal AI for sustainability, meal planning, and smart kitchen assistance.
+
+** Related Pages
+- [[FoodVolWeighModel Multi-Class Training]]
+- [[FoodVolWeighModel Single Class Sweet Potato Training]]
+- [[RecipeBuilder System App]]
