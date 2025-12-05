@@ -71,3 +71,5 @@ Most stable under real refrigerator conditions
 Handles wide variety even outside its training class
 
 Failures mostly arise from segmentation mistakes, not the model itself.
+## Notebook Link
+[Open the Sweet Potato Training Notebook](../blob/main/notebooks/FoodVolWeighModel%20sweet%20potato%20training%20colab%20with%20testing%20results.ipynb)
