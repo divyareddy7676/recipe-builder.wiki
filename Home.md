@@ -1,107 +1,82 @@
-RecipeBuilder: A Multimodal AI System for Real-World Food Quantification and Recipe Generation
+RecipeBuilder: A Multimodal AI System for Food Volume and Weight Estimation
 
-RecipeBuilder is an end-to-end multimodal AI system that transforms a single refrigerator photo into a structured, real-world food inventory and generates quantity-aware recipes tailored to the user’s available ingredients. The system bridges computer vision, physical reasoning, and large multimodal models to solve a notoriously challenging problem: estimating actual food volume and weight from 2D images without depth sensors or controlled capture conditions.
+RecipeBuilder is an end-to-end AI system that converts a single refrigerator photo into a structured food inventory and generates two quantity-aware recipes based on what the user actually has. The system estimates real-world volume (cm³) and weight (g) of foods without using depth cameras, special markers, or controlled imaging conditions.
 
-The project demonstrates how modern AI systems can be architected to move beyond semantic understanding and perform grounded, numerical, physically meaningful inference in everyday environments.
+RecipeBuilder demonstrates how multimodal models, computer vision, and structured pipelines can together perform practical physical reasoning from everyday 2D images.
 
-🌟 What RecipeBuilder Does
+Overview of the System
 
-With nothing more than a smartphone photo of a refrigerator—and a visible hand for scale—RecipeBuilder performs the following:
+RecipeBuilder processes a refrigerator image through the following steps:
 
-Detects the user’s hand and extracts a real-world scale factor using MediaPipe landmarks
+Scale Calibration
+The user’s hand is detected using MediaPipe, and wrist-to-fingertip distance is used to calculate a real-world scale factor.
 
-Segments every visible item using the Segment Anything Model (SAM)
+Segmentation
+Segment Anything Model (SAM) identifies item-level regions in the refrigerator image.
 
-Labels food items and determines which are packaged vs. whole using Gemini Flash
+Item Classification
+Gemini Flash labels each segmented item and determines whether it is packaged or a whole food.
 
-Extracts true nutrition/quantity metadata for packaged foods using OCR, barcode decoding, and OpenFoodFacts
+Packaged Item Processing
+OCR, barcode decoding, and OpenFoodFacts lookup extract true manufacturer-provided quantities.
 
-Predicts real-world volume and weight for whole foods using a fine-tuned Gemini regression model
+Whole Food Processing
+Crops are passed to a fine-tuned Gemini regression model (FoodVolWeighModel) to estimate volume and weight.
 
-Builds an aggregated ingredient inventory in standard cooking units
+Inventory Construction
+All detected items are merged by label and converted into standard cooking units.
 
-Generates two grounded, quantity-accurate recipes using only the ingredients detected
+Recipe Generation
+Gemini generates two recipes that use only the available ingredients and match quantities to minimize food waste.
 
-The pipeline produces transparent intermediate artifacts—scale overlays, segmentation maps, crop previews, OCR text, and structured CSVs—making the system auditable, debuggable, and reliable for real-world testing.
+FoodVolWeighModel
 
-🧠 The Core Models
+RecipeBuilder uses two fine-tuned multimodal Gemini models:
 
-RecipeBuilder is powered by two fine-tuned Gemini-based models collectively called FoodVolWeighModel, designed specifically for 2D-to-physical-quantity regression.
+Multi-Class Few-Shot Model
 
-1. Multi-Class Few-Shot Model
+Trained on six MetaFood3D whole-food categories.
+Improves zero-shot Gemini performance by ~20% in MAE.
 
-Trained on six MetaFood3D categories, it improves zero-shot reasoning by ~20% and establishes consistent JSON-only outputs.
+Single-Class High-Data Model (Sweet Potato)
 
-2. High-Data Single-Class Model (Sweet Potato)
-
-A deeply trained variant using ~12,600 rotational sweet potato samples.
-This model—surprisingly—generalizes exceptionally well to many other foods and achieves:
+Trained on ~12,600 annotated images.
+Achieves large gains:
 
 73.58% reduction in volume MAE
 
 76.85% reduction in weight MAE
-compared to the zero-shot base model.
 
-In real refrigerator tests, this model produces:
+This model generalizes well to many foods and is used in the RecipeBuilder runtime.
 
-~85% good–very good volume predictions
+Why This System Works
 
-~68% good–very good weight predictions
+Uses the hand as a natural, universal scale reference
 
-Most large errors arise from segmentation failures—not the model itself.
+Uses SAM for class-agnostic segmentation
 
-🔍 Why This System Matters
+Uses fine-tuned multimodal models for physically grounded numeric prediction
 
-Traditional food-portion estimation requires depth cameras, stereo rigs, controlled lighting, fiducial markers, or multiple calibrated angles. RecipeBuilder eliminates all of that. It leverages:
+Uses OCR and barcodes for ground-truth packaged quantities
 
-The user’s hand as a universal scale
+Produces structured, transparent outputs at every stage
 
-SAM as a class-agnostic segmenter
+Avoids depth cameras, markers, or controlled imaging setups
 
-Fine-tuned VLMs for numeric physical prediction
+Key Results from Live Testing
 
-OCR + barcodes to retrieve ground truth
+About 85% of volume predictions are good to very good
 
-Generative models to produce grounded recipes
+About 68% of weight predictions are good to very good
 
-The result is a practical, lightweight, and accessible system for real households to reduce food waste and plan meals intelligently.
+Most large errors come from segmentation failures, not the model itself
 
-🧩 A Modular, Auditable Architecture
+What RecipeBuilder Delivers
 
-Each subsystem handles one well-defined task:
+A structured food inventory generated from a single image
 
-Scale calibration
+Real-world volume and weight estimates
 
-Segmentation
+Grounded, quantity-aware recipe ideas
 
-Semantic labeling
-
-Packaged-food extraction
-
-Whole-food regression
-
-Inventory construction
-
-Recipe generation
-
-Failures in one stage do not obscure the rest—allowing precise debugging and future upgrades such as improved SAM fine-tuning, multi-view inputs, or enhanced semantic labeling.
-
-🥗 Final Output: Recipes Grounded in Reality
-
-RecipeBuilder doesn’t hallucinate ingredients or ignore constraints. It produces:
-
-Two recipe ideas
-
-Accurate quantities matched to predicted inventory
-
-Clear, structured Markdown output
-
-Minimal waste
-
-Only pantry staples added when needed
-
-The recipes are practical, reproducible, and tuned to the real contents of the user’s refrigerator.
-
-✨ In Summary
-
-RecipeBuilder is a demonstration of what becomes possible when vision, structured prompting, multimodal fine-tuning, and classical CV are combined thoughtfully. It turns everyday photos into actionable, quantitative intelligence—pushing multimodal AI beyond “understanding images” toward understanding the physical world.
+A modular and debuggable system suitable for future extensions
