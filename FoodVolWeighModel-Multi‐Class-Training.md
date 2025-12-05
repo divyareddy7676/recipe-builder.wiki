@@ -12,3 +12,5 @@ The multi-class model reduced mean absolute error by approximately 18% for volum
 
 ## Role in the Full RecipeBuilder Pipeline
 This model demonstrated that supervised multimodal fine-tuning could produce stable, physically meaningful predictions. Although later replaced by the more accurate single-class model, it validated the system design and provided early insights into scale reasoning, density priors, and structured output enforcement
+## Notebook Link
+[Open the Multi-Class Training Colab](https://github.com/divyareddy7676/recipe-builder/blob/main/notebooks/FoodVolWeighModel%20multi-class%20training%20colab%20with%20testing%20results.ipynb)
